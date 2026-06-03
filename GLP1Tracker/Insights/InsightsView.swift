@@ -14,68 +14,68 @@ struct InsightsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if checkIns.count < 7 {
-                    buildingBaselineView
-                } else {
-                    insightsContent
+            ScrollView {
+                VStack(spacing: 24) {
+                    SymptomLogSection()
+                    if checkIns.count < 7 {
+                        baselineBanner
+                    } else {
+                        analysisContent
+                    }
                 }
+                .padding(.vertical)
             }
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.large)
         }
     }
 
-    private var buildingBaselineView: some View {
-        VStack(spacing: 20) {
-            Spacer()
+    private var baselineBanner: some View {
+        VStack(spacing: 12) {
             Image(systemName: "chart.bar.xaxis")
-                .font(.system(size: 64))
+                .font(.system(size: 48))
                 .foregroundStyle(Color.accentColor)
             Text("Building your baseline…")
-                .font(.title2.bold())
-            Text("Complete \(max(0, 7 - checkIns.count)) more daily check-in\(7 - checkIns.count == 1 ? "" : "s") to unlock insights.")
+                .font(.title3.bold())
+            Text("Complete \(max(0, 7 - checkIns.count)) more daily check-in\(7 - checkIns.count == 1 ? "" : "s") to unlock pattern insights.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-            Spacer()
         }
+        .padding()
     }
 
-    private var insightsContent: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                if outliers.isEmpty && patterns.isEmpty {
-                    Text("No unusual patterns detected. Keep checking in!")
-                        .foregroundStyle(.secondary)
-                        .padding()
-                }
+    private var analysisContent: some View {
+        VStack(spacing: 20) {
+            if outliers.isEmpty && patterns.isEmpty {
+                Text("No unusual patterns detected. Keep checking in!")
+                    .foregroundStyle(.secondary)
+                    .padding()
+            }
 
-                if !outliers.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Outliers")
-                            .font(.headline)
-                            .padding(.horizontal)
+            if !outliers.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Outliers")
+                        .font(.headline)
+                        .padding(.horizontal)
 
-                        ForEach(outliers) { insight in
-                            OutlierCard(insight: insight)
-                        }
-                    }
-                }
-
-                if !patterns.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Patterns")
-                            .font(.headline)
-                            .padding(.horizontal)
-
-                        ForEach(patterns) { pattern in
-                            PatternCard(insight: pattern)
-                        }
+                    ForEach(outliers) { insight in
+                        OutlierCard(insight: insight)
                     }
                 }
             }
-            .padding(.vertical)
+
+            if !patterns.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Patterns")
+                        .font(.headline)
+                        .padding(.horizontal)
+
+                    ForEach(patterns) { pattern in
+                        PatternCard(insight: pattern)
+                    }
+                }
+            }
         }
     }
 }
