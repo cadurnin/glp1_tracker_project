@@ -104,14 +104,12 @@ struct CheckInWizardView: View {
     /// Persists the wizard state to the model context and HealthKit, then resets the wizard.
     /// Triggers async HealthKit write and snapshot building without blocking the UI.
     private func save() {
-        let checkIn = DailyCheckIn(
-            date: state.date,
-            overallScore: state.overallScore
-        )
+        let checkIn = DailyCheckIn(date: state.date, overallScore: state.overallScore)
 
         checkIn.weightKg = CheckInTransformer.weightKg(from: state.weightInput, useKg: useKg)
         checkIn.waterLitres = CheckInTransformer.waterLitres(from: state.waterInput, useLitres: useLitres)
         checkIn.cycleDay = InjectionLog.cycleDay(from: injections.first?.date)
+        modelContext.insert(checkIn)
 
         if state.isInjectionDay {
             let log = InjectionLog(
@@ -133,8 +131,6 @@ struct CheckInWizardView: View {
             checkInId: checkIn.id
         )
         checkIn.symptoms.append(contentsOf: entries)
-
-        modelContext.insert(checkIn)
 
         // HealthKit write — capture date now; state is reset below before the Task body runs
         let checkInDate = checkIn.date

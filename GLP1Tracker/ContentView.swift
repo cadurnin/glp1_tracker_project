@@ -9,21 +9,25 @@ struct MainTabView: View {
                 .tabItem { Label("Check In", systemImage: "checkmark.circle") }
                 .tag(0)
 
+            QuickSymptomView()
+                .tabItem { Label("Symptoms", systemImage: "cross.case") }
+                .tag(1)
+
             HistoryView()
                 .tabItem { Label("History", systemImage: "chart.xyaxis.line") }
-                .tag(1)
+                .tag(2)
 
             InsightsView()
                 .tabItem { Label("Insights", systemImage: "lightbulb") }
-                .tag(2)
+                .tag(3)
 
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(3)
+                .tag(4)
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDestination)) { note in
             let destination = note.userInfo?["destination"] as? String
-            selectedTab = destination == "weeklyCheckIn" ? 3 : 0
+            selectedTab = destination == "weeklyCheckIn" ? 4 : 0
         }
     }
 }
